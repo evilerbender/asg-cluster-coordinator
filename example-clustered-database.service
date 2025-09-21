@@ -1,0 +1,31 @@
+[Unit]
+Description=Example Clustered Database Service (Single Instance)
+After=network-online.target
+Wants=network-online.target
+
+# This service demonstrates single-instance coordination
+# Only the cluster leader should run this service
+
+[Service]
+Type=forking
+User=postgres
+Group=postgres
+ExecStart=/usr/bin/pg_ctl start -D /var/lib/pgsql/data -s -o "-p 5432" -w -t 300
+ExecReload=/usr/bin/pg_ctl reload -D /var/lib/pgsql/data -s
+ExecStop=/usr/bin/pg_ctl stop -D /var/lib/pgsql/data -s -m fast
+PIDFile=/var/lib/pgsql/data/postmaster.pid
+Restart=always
+RestartSec=10
+
+# Environment
+Environment=PGDATA=/var/lib/pgsql/data
+Environment=POSTGRES_PASSWORD=cluster123
+
+# Resource limits
+LimitNOFILE=65536
+OOMScoreAdjust=-200
+
+# This service should NOT be enabled to start automatically
+# It's controlled by the cluster coordination system
+[Install]
+WantedBy=

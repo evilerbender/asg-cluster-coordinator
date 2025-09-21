@@ -1,0 +1,27 @@
+[Unit]
+Description=ASG Cluster Controller - %i Role
+After=network-online.target
+Wants=network-online.target
+PartOf=asg-cluster.target
+
+[Service]
+Type=notify
+User=root
+ExecStart=/opt/asg-cluster-coordinator/asg-%i.sh
+Restart=always
+RestartSec=5
+TimeoutStartSec=60
+TimeoutStopSec=30
+KillMode=mixed
+KillSignal=SIGTERM
+
+# Environment
+Environment=ASG_NAME=asg-example
+Environment=SYSTEMD_LOG_LEVEL=info
+
+# Resource limits
+LimitNOFILE=65536
+OOMScoreAdjust=-100
+
+[Install]
+DefaultInstance=bootstrap

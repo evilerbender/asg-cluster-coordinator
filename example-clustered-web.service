@@ -1,0 +1,27 @@
+[Unit]
+Description=Example Clustered Web Service
+After=network-online.target
+Wants=network-online.target
+
+# This service should only run when cluster coordination allows it
+# It will be started/stopped by the asg-instance@*.service coordination
+
+[Service]
+Type=simple
+User=nginx
+Group=nginx
+ExecStart=/usr/sbin/nginx -g "daemon off;"
+ExecReload=/bin/kill -s HUP $MAINPID
+ExecStop=/bin/kill -s QUIT $MAINPID
+PIDFile=/var/run/nginx.pid
+Restart=always
+RestartSec=5
+
+# Resource limits
+LimitNOFILE=65536
+OOMScoreAdjust=-100
+
+# This service should NOT be enabled to start automatically
+# It's controlled by the cluster coordination system
+[Install]
+WantedBy=

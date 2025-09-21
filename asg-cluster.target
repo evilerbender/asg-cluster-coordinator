@@ -1,0 +1,12 @@
+[Unit]
+Description=ASG Cluster Coordination Target
+Documentation=file:///opt/asg-cluster-coordinator/README.md
+Documentation=file:///opt/asg-cluster-coordinator/IMPLEMENTATION.md
+After=network-online.target
+Wants=network-online.target
+
+# This target represents the overall cluster coordination system
+# All asg-instance@*.service units are part of this target via PartOf=
+
+[Install]
+WantedBy=multi-user.target
